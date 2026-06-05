@@ -13,10 +13,10 @@ venv/
 .DS_Store
 
 # ── Runtime databases ─────────────────────────────────────
-data/feedback.db
-data/feedback.db-journal
-data/feedback.db-wal
-data/feedback.db-shm
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
 
 # ── Logs ──────────────────────────────────────────────────
 data/scout.log*

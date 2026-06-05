@@ -28,6 +28,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from src import database as db
+from src.intelligence import full_report
 
 CONFIG_FILE = ROOT / "config" / "x_profile.yaml"
 
@@ -227,8 +228,16 @@ def run_plan() -> int:
         print(f"\n  \U0001f4a5 Pain points (engaging questions):")
         for p in report["pain_points"][:3]:
             print(f"     {p['display_name']} ({p['count']} recent)")
-    print(f"\n  Generate: python -m src.x_content_engine generate")
+    print(f"\n  Channel commands: generate | blog | status")
+    print(f"  Blog: python -m src.x_content_engine blog --palette warm")
     return 0
+
+
+def run_blog(argv: list[str] | None = None) -> int:
+    """Generate a blog post with cover image."""
+    from src.blog_writer import run as run_blog_writer
+    return run_blog_writer(argv)
+
 
 def main(argv: list[str] | None = None) -> int:
     if argv is None:
@@ -242,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
             "approve": lambda: run_approve(argv[1]) if len(argv) >= 2 else print("Need <idx>") or 1,
             "reject": lambda: run_reject(argv[1]) if len(argv) >= 2 else print("Need <idx>") or 1,
             "post": lambda: run_post(argv[1]) if len(argv) >= 2 else print("Need <idx>") or 1,
-            "status": run_status, "plan": run_plan}
+            "status": run_status, "plan": run_plan, "blog": lambda: run_blog(argv[1:])}
     fn = cmds.get(cmd)
     if fn:
         return fn() if callable(fn) else 1
