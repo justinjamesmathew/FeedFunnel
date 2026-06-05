@@ -27,6 +27,8 @@ data/launchd-*.log
 data/x_queue/
 data/x_published/
 data/x_rejected/
+data/blog_drafts/
+data/covers/
 data/latest_ai_agents_article.json
 data/pm_blog_drafts/
 data/pm_blog_ideas.json

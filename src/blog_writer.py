@@ -188,7 +188,7 @@ def _fallback_blog_post(report: dict[str, Any]) -> dict[str, Any]:
 
 def render_blog_markdown(
     blog: dict[str, Any],
-    cover_path: str | None = None,
+    cover_filename: str | None = None,
     author: str = "",
 ) -> str:
     """Render blog post as markdown with YAML frontmatter."""
@@ -199,7 +199,7 @@ def render_blog_markdown(
         "date": now,
         "subtitle": blog.get("subtitle", ""),
         "tags": blog.get("tags", []),
-        "cover_image": cover_path or "",
+        "cover_image": cover_filename or "",
         "estimated_read_minutes": blog.get("estimated_read_minutes", 8),
     }
     if author:
@@ -219,10 +219,9 @@ def render_blog_markdown(
 
     md = "\n".join(yaml_lines)
 
-    # Add cover image
-    if cover_path:
-        rel_path = os.path.relpath(cover_path, str(ROOT / "data"))
-        md += f"![Cover]({rel_path})\n\n"
+    # Add cover image — same directory as markdown, just use filename
+    if cover_filename:
+        md += f"![Cover]({cover_filename})\n\n"
 
     # Title + subtitle
     md += f"# {blog.get('title', '')}\n\n"
@@ -268,21 +267,31 @@ def generate_blog_post(
     if blog is None:
         blog = _fallback_blog_post(report)
 
-    # Generate cover image
-    cover_result = generate_cover(
-        title=blog.get("title", ""),
-        subtitle=blog.get("subtitle", ""),
-        cover_prompt=blog.get("cover_image_prompt"),
-        prefer_ai=prefer_ai_cover,
-        palette=cover_palette,
-    )
-
-    # Render markdown
-    md = render_blog_markdown(blog, cover_result.get("cover_path"), author)
-
-    # Save
+    # Derive slug early so cover image and markdown share the name
     slug = blog.get("title", "untitled").lower().replace(" ", "-")[:60]
     slug = "".join(c for c in slug if c.isalnum() or c in "-_")
+
+    # Generate cover image — save it directly into BLOG_DIR so they're co-located
+    cover_svg = _svg_cover_for_blog(
+        title=blog.get("title", ""),
+        subtitle=blog.get("subtitle", ""),
+        palette=cover_palette,
+    )
+    cover_filename = f"{slug}-cover.svg"
+    cover_path = BLOG_DIR / cover_filename
+    cover_path.write_text(cover_svg)
+
+    cover_result = {
+        "cover_path": str(cover_path),
+        "cover_type": "svg",
+        "cover_palette": cover_palette,
+        "cover_filename": cover_filename,
+    }
+
+    # Render markdown — cover path is just the filename (same directory)
+    md = render_blog_markdown(blog, cover_filename, author)
+
+    # Save markdown
     filename = f"{slug}.md"
     path = BLOG_DIR / filename
     path.write_text(md)
@@ -294,6 +303,16 @@ def generate_blog_post(
         "filename": filename,
         "word_count": len(md.split()),
     }
+
+
+def _svg_cover_for_blog(
+    title: str,
+    subtitle: str = "",
+    palette: str = "dark",
+) -> str:
+    """Generate SVG cover string (without saving to file)."""
+    from src.cover_gen import _svg_cover
+    return _svg_cover(title, subtitle, palette=palette)
 
 
 # ── CLI ──────────────────────────────────────────────────────────────
