@@ -1,0 +1,37 @@
+# ── X/Twitter Content Profile ─────────────────────────────────────
+# Edit this to calibrate the content engine to your brand + audience.
+# Each field has a default; uncomment and change what you need.
+
+brand:
+  name: ""                           # Your name or brand
+  handle: ""                         # X handle (without @)
+  voice: >
+    Thoughtful builder sharing practical observations about AI tools
+    and engineering practice. Plain-spoken, evidence-adjacent, slightly
+    contrarian. No hype, no corporate speak. Reads like a smart
+    colleague who ships things.
+  topics:
+    - AI coding agents
+    - software engineering
+    - developer tools
+    - agent workflows
+    - AI-assisted development
+
+posting:
+  cadence: "3/day"                   # Target posting frequency
+  max_per_day: 3                     # Hard cap
+  preferred_times:                   # UTC
+    - "08:00"
+    - "12:00"
+    - "17:00"
+  content_mix:
+    hot_take: 0.4                    # 40% opinionated single tweets
+    stat_tweet: 0.2                  # 20% data-driven observations
+    thread: 0.2                      # 20% multi-tweet threads
+    question: 0.2                    # 20% engagement-driven questions
+
+generation:
+  max_trends: 3                      # Top N trends to use per batch
+  max_pain_points: 3                 # Top N pain points to use per batch
+  drafts_per_batch: 5               # Drafts to generate per run
+  window_hours: 72                   # Lookback window for intelligence

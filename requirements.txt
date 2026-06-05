@@ -1,0 +1,6 @@
+openai>=1.0.0
+feedparser>=6.0.10
+requests>=2.31.0
+tenacity>=8.2.3
+python-dotenv>=1.0.0
+pyyaml>=6.0

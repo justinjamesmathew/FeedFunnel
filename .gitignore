@@ -1,0 +1,50 @@
+# ── secrets ──────────────────────────────────────────────
+.env
+
+# ── Python ────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# ── macOS ─────────────────────────────────────────────────
+.DS_Store
+
+# ── Runtime databases ─────────────────────────────────────
+data/feedback.db
+data/feedback.db-journal
+data/feedback.db-wal
+data/feedback.db-shm
+
+# ── Logs ──────────────────────────────────────────────────
+data/scout.log*
+data/launchd-*.log
+*.log
+
+# ── Generated content (review before committing) ──────────
+data/x_queue/
+data/x_published/
+data/x_rejected/
+data/latest_ai_agents_article.json
+data/pm_blog_drafts/
+data/pm_blog_ideas.json
+data/proposals/
+data/seen_posts.json
+data/telegram_digest_*.json
+
+# ── Personal / voice files ────────────────────────────────
+voice_profile/
+blog_topics.md
+pm_blog_targets.md
+
+# ── IDE ───────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── OS / misc ─────────────────────────────────────────────
+Thumbs.db
+*.bak
