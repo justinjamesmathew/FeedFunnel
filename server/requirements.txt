@@ -1,0 +1,13 @@
+# FeedFunnel Server — requirements
+# Core server
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+httpx>=0.27.0
+slowapi>=0.1.9
+
+# FeedFunnel CLI dependencies (from requirements.txt)
+python-dotenv>=1.0.0
+Pillow>=10.0.0
+PyYAML>=6.0
+google-genai>=1.0.0
+requests>=2.31.0

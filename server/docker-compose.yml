@@ -1,0 +1,27 @@
+# FeedFunnel Server — Docker Compose
+
+# Usage:
+#   docker compose -f server/docker-compose.yml up -d
+#
+# This starts the FeedFunnel server on port 8000.
+# The FeedFunnel CLI code (src/, config/) is mounted from the parent directory.
+# Data (SQLite, covers, drafts) persists in ./server/data/.
+
+version: "3.9"
+
+services:
+  feedfunnel-server:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    container_name: feedfunnel-server
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/server/data
+      - ../data:/app/data  # shared data with CLI (covers, db)
+    env_file:
+      - ../.env
+    environment:
+      - FEEDFUNNEL_SERVER_URL=http://localhost:8000
+    restart: unless-stopped

@@ -17,6 +17,7 @@ venv/
 *.db-journal
 *.db-wal
 *.db-shm
+server/data/
 
 # ── Logs ──────────────────────────────────────────────────
 data/scout.log*
