@@ -38,7 +38,7 @@ data/telegram_digest_*.json
 
 # ── Personal / voice files ────────────────────────────────
 voice_profile/
-blog_topics.md
+/blog_topics.md
 pm_blog_targets.md
 
 # ── IDE ───────────────────────────────────────────────────
