@@ -195,7 +195,13 @@ def _try_multi_post_synthesis(
         "Ground claims in the provided discussions. Keep it plain-spoken, avoid hype. "
         "This is a MULTI-POST synthesis — do NOT reference any single Reddit thread directly. "
         "Instead, discuss the theme or practice that emerges across all the posts. "
-        "Return JSON only with keys: title, subtitle, sections, actionable_advice, references."
+        "Return JSON only with these exact keys:\n"
+        '  "title": string,\n'
+        '  "subtitle": string,\n'
+        '  "sections": list of objects, each with "heading" and "body" (NOT "content"),\n'
+        '  "actionable_advice": array of short strings (NOT a single string),\n'
+        '  "references": list of objects with "label" and "url"\n'
+        "No other keys."
     )
     if lingo_block:
         system += lingo_block
@@ -271,7 +277,8 @@ def render_article_for_copying(article: dict) -> str:
     out = [article.get("title", ""), "",
            article.get("subtitle", ""), ""]
     for sec in article.get("sections", []):
-        out.extend([sec.get("heading", ""), "", sec.get("body", ""), ""])
+        body = sec.get("body") or sec.get("content", "")
+        out.extend([sec.get("heading", ""), "", body, ""])
     if article.get("quotes"):
         out.extend(["What people said", ""] + [f'- "{q}"' for q in article["quotes"]] + [""])
     out.extend(["Tool Fit Check", ""] +
@@ -285,9 +292,13 @@ def render_article_for_copying(article: dict) -> str:
 def _render_multi_article(article: dict) -> str:
     out = [article.get("title", ""), "", article.get("subtitle", ""), ""]
     for sec in article.get("sections", []):
-        out.extend([sec.get("heading", ""), "", sec.get("body", ""), ""])
+        body = sec.get("body") or sec.get("content", "")
+        out.extend([sec.get("heading", ""), "", body, ""])
     if article.get("actionable_advice"):
-        out.extend(["Actionable advice", ""] + [f"- {a}" for a in article["actionable_advice"]] + [""])
+        items = article["actionable_advice"]
+        if isinstance(items, str):
+            items = [items]
+        out.extend(["Actionable advice", ""] + [f"- {a}" for a in items] + [""])
     if article.get("references"):
         out.extend(["Sources", ""] +
                    [f'- {c.get("label","")}: {c.get("url","")}' for c in article["references"]] + [""])
@@ -309,6 +320,10 @@ def run(argv=None):
                         help="Inject community language profile into AI synthesis")
     parser.add_argument("--profile", action="store_true",
                         help="Print lingo profile from archived posts and exit")
+    parser.add_argument("--cover", action="store_true",
+                        help="Generate a cover image (AI via OpenRouter if available, SVG fallback)")
+    parser.add_argument("--cover-no-ai", action="store_true",
+                        help="Force SVG cover even if AI API is available")
     args = parser.parse_args(argv)
 
     init_db()
@@ -343,6 +358,23 @@ def run(argv=None):
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(article, indent=2))
 
+        # ── cover image ────────────────────────────────────────────
+        cover_path = None
+        if args.cover:
+            try:
+                from src.cover_gen import generate_cover
+
+                cover_result = generate_cover(
+                    title=article.get("title", ""),
+                    subtitle=article.get("subtitle", ""),
+                    cover_prompt=article.get("cover_image_prompt"),
+                    prefer_ai=not args.cover_no_ai,
+                    article_type="analysis",
+                )
+                cover_path = cover_result.get("cover_path")
+            except Exception as exc:
+                log.warning("Cover generation skipped: %s", exc)
+
         # Log to DB
         try:
             from src import database as db
@@ -357,6 +389,8 @@ def run(argv=None):
         print("\n=== MULTI-POST ARTICLE ===\n")
         print(_render_multi_article(article))
         print(f"\nSaved: {out_path}")
+        if cover_path:
+            print(f"Cover: {cover_path}")
         return 0
 
     # Single-thread mode
@@ -367,6 +401,23 @@ def run(argv=None):
     out_path = Path(args.article_out).resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(article, indent=2))
+
+    # ── cover image ────────────────────────────────────────────
+    cover_path = None
+    if args.cover:
+        try:
+            from src.cover_gen import generate_cover
+
+            cover_result = generate_cover(
+                title=article.get("title", ""),
+                subtitle=article.get("subtitle", ""),
+                cover_prompt=article.get("cover_image_prompt"),
+                prefer_ai=not args.cover_no_ai,
+                article_type="analysis",
+            )
+            cover_path = cover_result.get("cover_path")
+        except Exception as exc:
+            log.warning("Cover generation skipped: %s", exc)
 
     try:
         from src import database as db
@@ -381,6 +432,8 @@ def run(argv=None):
     print("\n=== ARTICLE ===\n")
     print(render_article_for_copying(article))
     print(f"\nSaved: {out_path}")
+    if cover_path:
+        print(f"Cover: {cover_path}")
     return 0
 
 

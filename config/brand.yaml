@@ -1,0 +1,97 @@
+# FeedFunnel Brand & Design Language
+# Both SVG and AI cover generators read from this file.
+# Edit this to change the visual identity across all covers.
+
+brand:
+  name: "FeedFunnel"
+  tagline: "Reddit insights → calibrated content"
+
+  # ── Color system ────────────────────────────────────────────
+  colors:
+    primary: "#38bdf8"       # Accent bars, node fills, decorative elements
+    secondary: "#0f172a"     # Background base (dark)
+    surface: "#1e293b"       # Secondary background
+    text: "#f1f5f9"          # Title / headings
+    muted: "#94a3b8"         # Subtitles, metadata, branding
+    accent_gradient:
+      start: "#38bdf8"
+      end: "#818cf8"
+
+  # ── Typography ──────────────────────────────────────────────
+  typography:
+    heading:
+      family: "system-ui, -apple-system, sans-serif"
+      weight: 700
+      size: 48               # px, title on SVG covers
+      letter_spacing: "-0.02em"
+    subtitle:
+      family: "system-ui, -apple-system, sans-serif"
+      weight: 400
+      size: 42               # px, second line of title
+      letter_spacing: "-0.01em"
+    body:
+      family: "system-ui, -apple-system, sans-serif"
+      weight: 400
+      size: 18               # px, subtitle at bottom
+    meta:
+      family: "system-ui, -apple-system, sans-serif"
+      weight: 300
+      size: 14               # px, brand name
+
+  # ── Logo / watermark ────────────────────────────────────────
+  logo:
+    text: "FeedFunnel"
+    placement: "bottom-left"  # bottom-left | bottom-right | none
+    opacity: 0.4
+
+  # ── Design language (used in Gemini prompts) ────────────────
+  design_language:
+    style: "minimal-editorial"
+    description: "Clean, modern, editorial illustrations with geometric abstraction and generous negative space."
+    rules:
+      - "No faces, no human figures"
+      - "Logos and text are not permitted in the image"
+      - "No sci-fi chrome, no futuristic UI elements"
+      - "Single focused subject with generous negative space"
+      - "Max two accent colours per cover"
+      - "Dark backgrounds preferred"
+      - "Abstract geometric shapes over literal depictions"
+    prohibited_subjects:
+      - "faces"
+      - "human figures"
+      - "logos"
+      - "text overlays"
+      - "sci-fi chrome"
+      - "photorealistic humans"
+      - "computer screens"
+      - "keyboards"
+    signature_element: "A subtle thin accent bar at the top edge"
+
+  # ── Article type templates ─────────────────────────────────
+  # Maps article types to SVG layout + palette combinations.
+  # Add new types here and the cover generator picks them up.
+  templates:
+    analysis:
+      layout: "data-bars"
+      palette: "dark"
+      description: "Data-driven pieces — bar charts and structure"
+    opinion:
+      layout: "rings"
+      palette: "midnight"
+      description: "Editorial / opinion — concentric rings for depth"
+    tutorial:
+      layout: "geometric"
+      palette: "ocean"
+      description: "How-to / guides — overlapping shapes for process"
+    comparison:
+      layout: "network"
+      palette: "warm"
+      description: "Tool comparisons — nodes and connection edges"
+    prediction:
+      layout: "wave"
+      palette: "forest"
+      description: "Trends / forecasts — sine waves for motion"
+    default:
+      layout: "minimal"
+      palette: "dark"
+      description: "Fallback — clean and simple"
